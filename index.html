@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>FORMULA LAB</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #192438;
+  --panel2: #22334d;
+  --text: #edf3ff;
+  --muted: #a9b8ce;
+  --accent: #70a7ff;
+  --green: #6ee7b7;
+  --border: #34445f;
+  --yellow: #ffd166;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  line-height: 1.55;
+}
+header {
+  padding: 28px 16px;
+  text-align: center;
+  background: linear-gradient(135deg,#172b4b,#172033);
+  border-bottom: 1px solid var(--border);
+}
+header h1 {
+  margin: 0;
+  font-size: clamp(30px,6vw,44px);
+  letter-spacing: 2px;
+}
+header h1 span { color: var(--accent); }
+header p { color: var(--muted); margin: 8px 0 0; }
+
+nav {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 13px;
+  background: #131f32;
+  border-bottom: 1px solid var(--border);
+}
+button, input, select { font: inherit; }
+nav button, .calc-grid button {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+nav button.active {
+  background: var(--accent);
+  color: #0c1930;
+}
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 22px 15px 50px;
+}
+.page { display: none; }
+.page.active { display: block; }
+h2 { margin-top: 8px; }
+.intro { color: var(--muted); }
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 170px;
+  gap: 10px;
+  margin: 18px 0;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 17px;
+}
+.card h3 { margin: 8px 0 10px; }
+.grade {
+  display: inline-block;
+  background: #29466e;
+  color: #cfe2ff;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.label {
+  color: var(--green);
+  font-weight: 650;
+  display: block;
+  margin-top: 12px;
+}
+.formula {
+  display: block;
+  background: #101b2c;
+  border: 1px solid #354967;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 7px;
+  color: var(--yellow);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.card p { margin: 7px 0; }
+.muted { color: var(--muted); }
+details {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.diagram {
+  width: 100%;
+  max-width: 270px;
+  height: 145px;
+  display: block;
+  margin: 12px auto;
+  background: #111d30;
+  border-radius: 10px;
+}
+.diagram line, .diagram path, .diagram polygon,
+.diagram circle, .diagram rect {
+  stroke: #8dbaff;
+  stroke-width: 2;
+  fill: none;
+}
+.diagram text {
+  fill: #edf3ff;
+  stroke: none;
+  font-size: 12px;
+}
+.constants { margin-top: 28px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+}
+td, th {
+  border: 1px solid var(--border);
+  padding: 9px;
+  text-align: left;
+}
+th { background: var(--panel2); }
+.calculator {
+  max-width: 540px;
+  margin: 20px auto;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+#calcDisplay {
+  font-size: 24px;
+  text-align: right;
+  margin-bottom: 12px;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+}
+.calc-grid button {
+  padding: 15px 5px;
+  font-size: 17px;
+}
+.calc-grid .operator { color: var(--yellow); }
+.calc-grid .equal {
+  background: var(--accent);
+  color: #0b1930;
+}
+.calc-note { color: var(--muted); font-size: 13px; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+  border-top: 1px solid var(--border);
+}
+@media(max-width:600px) {
+  .controls { grid-template-columns: 1fr; }
+  main { padding: 16px 12px 35px; }
+  .card { padding: 14px; }
+  table { font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>FORMULA <span>LAB</span></h1>
+  <p>Школьный справочник по математике и физике · 7–11 классы</p>
+</header>
+
+<nav>
+  <button class="active" data-page="geometry">Геометрия</button>
+  <button data-page="algebra">Алгебра</button>
+  <button data-page="physics">Физика</button>
+  <button data-page="calculator">Калькулятор</button>
+</nav>
+
+<main>
+
+<!-- ГЕОМЕТРИЯ -->
+
+<section class="page active" id="geometry">
+  <h2>Геометрия</h2>
+  <p class="intro">Определения, свойства, признаки, теоремы и формулы.</p>
+
+  <div class="controls">
+    <input id="geometrySearch" placeholder="Поиск по геометрии...">
+    <select id="geometryGrade">
+      <option value="all">Все классы</option>
+      <option value="7">7 класс</option>
+      <option value="8">8 класс</option>
+      <option value="9">9 класс</option>
+      <option value="10">10 класс</option>
+      <option value="11">11 класс</option>
+    </select>
+  </div>
+
+  <div class="cards" id="geometryCards"></div>
+</section>
+
+<!-- АЛГЕБРА -->
+
+<section class="page" id="algebra">
+  <h2>Алгебра</h2>
+  <p class="intro">Формулы, правила, примеры и пояснения.</p>
+
+  <div class="controls">
+    <input id="algebraSearch" placeholder="Поиск по алгебре...">
+    <select id="algebraGrade">
+      <option value="all">Все классы</option>
+      <option value="8">8 класс</option>
+      <option value="9">9 класс</option>
+      <option value="10">10 класс</option>
+      <option value="11">11 класс</option>
+    </select>
+  </div>
+
+  <div class="cards" id="algebraCards"></div>
+</section>
+
+<!-- ФИЗИКА -->
+
+<section class="page" id="physics">
+  <h2>Физика</h2>
+  <p class="intro">Законы, физические величины, единицы измерения и примеры.</p>
+
+  <div class="controls">
+    <input id="physicsSearch" placeholder="Поиск по физике...">
+    <select id="physicsGrade">
+      <option value="all">Все классы</option>
+      <option value="7">7 класс</option>
+      <option value="8">8 класс</option>
+      <option value="9">9 класс</option>
+      <option value="10">10 класс</option>
+      <option value="11">11 класс</option>
+    </select>
+  </div>
+
+  <div class="cards" id="physicsCards"></div>
+
+  <div class="constants">
+    <h2>Физические константы</h2>
+    <table>
+      <thead>
+        <tr><th>Величина</th><th>Обозначение</th><th>Значение</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ускорение свободного падения</td><td>g</td><td>9,8 м/с²</td></tr>
+        <tr><td>Скорость света</td><td>c</td><td>3 · 10⁸ м/с</td></tr>
+        <tr><td>Гравитационная постоянная</td><td>G</td><td>6,67 · 10⁻¹¹ Н·м²/кг²</td></tr>
+        <tr><td>Элементарный заряд</td><td>e</td><td>1,60 · 10⁻¹⁹ Кл</td></tr>
+        <tr><td>Постоянная Планка</td><td>h</td><td>6,63 · 10⁻³⁴ Дж·с</td></tr>
+        <tr><td>Постоянная Больцмана</td><td>k</td><td>1,38 · 10⁻²³ Дж/К</td></tr>
+        <tr><td>Газовая постоянная</td><td>R</td><td>8,31 Дж/(моль·К)</td></tr>
+        <tr><td>Нормальное атмосферное давление</td><td>p₀</td><td>101 325 Па</td></tr>
+        <tr><td>Плотность воды</td><td>ρ</td><td>1000 кг/м³</td></tr>
+        <tr><td>Число Пи</td><td>π</td><td>3,14159...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- КАЛЬКУЛЯТОР -->
+
+<section class="page" id="calculator">
+  <h2>Инженерный калькулятор</h2>
+  <p class="intro">Арифметика, степени, корни, тригонометрия и логарифмы. Углы вводятся в радианах.</p>
+
+  <div class="calculator">
+    <input id="calcDisplay" placeholder="Введите выражение..." inputmode="decimal">
+
+    <div class="calc-grid">
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="/">÷</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-value="*">×</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-value="-">−</button>
+
+      <button data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button data-value="(">(</button>
+      <button class="operator" data-value="+">+</button>
+
+      <button data-value=")">)</button>
+      <button data-value="^">xʸ</button>
+      <button data-value="pi">π</button>
+      <button data-value="sqrt(">√</button>
+
+      <button data-value="sin(">sin</button>
+      <button data-value="cos(">cos</button>
+      <button data-value="tan(">tan</button>
+      <button data-value="log(">log</button>
+
+      <button data-value="ln(">ln</button>
+      <button data-value="!">n!</button>
+      <button id="clearCalc">C</button>
+      <button id="backCalc">⌫</button>
+
+      <button class="equal" id="calculate" style="grid-column:span 4">=</button>
+    </div>
+
+    <p class="calc-note">
+      Поддерживаются: +, −, ×, ÷, скобки, степени (^), √, sin, cos, tan, log, ln, факториал и π.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  FORMULA LAB · Учись понимать формулы, а не только запоминать их.
+  <br>Учебная подборка. Содержание программ может различаться в зависимости от учебника.
+</footer>
+
+<script>
+"use strict";
+
+/* ============================
+   ДАННЫЕ: ГЕОМЕТРИЯ
+============================ */
+
+const geometry = [
+{
+grade:7,
+title:"Точка, прямая и отрезок",
+definition:"Точка обозначает положение. Прямая бесконечна в обе стороны. Отрезок — часть прямой, ограниченная двумя точками.",
+formula:"Через две различные точки проходит единственная прямая.",
+explain:"Точки обычно обозначают заглавными латинскими буквами."
+},
+{
+grade:7,
+title:"Угол",
+definition:"Угол образован двумя лучами с общим началом.",
+formula:"Острый: < 90°; прямой: 90°; тупой: от 90° до 180°.",
+explain:"Развёрнутый угол равен 180°, полный — 360°."
+},
+{
+grade:7,
+title:"Смежные углы",
+definition:"Два угла называются смежными, если одна сторона у них общая, а две другие являются противоположными лучами.",
+formula:"α + β = 180°",
+explain:"Сумма смежных углов равна 180°."
+},
+{
+grade:7,
+title:"Вертикальные углы",
+definition:"Углы называются вертикальными, если стороны одного угла являются продолжениями сторон другого.",
+formula:"α = β",
+explain:"Вертикальные углы равны."
+},
+{
+grade:7,
+title:"Треугольник",
+definition:"Многоугольник с тремя сторонами, вершинами и углами.",
+formula:"α + β + γ = 180°",
+explain:"Сумма внутренних углов любого треугольника равна 180°.",
+diagram:"triangle"
+},
+{
+grade:7,
+title:"Равнобедренный треугольник",
+definition:"Треугольник, у которого две стороны равны.",
+formula:"Углы при основании равны.",
+explain:"Медиана к основанию равнобедренного треугольника одновременно является высотой и биссектрисой.",
+diagram:"isosceles"
+},
+{
+grade:7,
+title:"Признаки равенства треугольников",
+definition:"Треугольники равны, если соответствующие элементы совпадают.",
+formula:"1. По двум сторонам и углу между ними.<br>2. По стороне и двум прилежащим углам.<br>3. По трём сторонам.",
+explain:"При равенстве треугольников совпадают все соответствующие стороны и углы."
+},
+{
+grade:7,
+title:"Параллельные прямые",
+definition:"Две прямые на плоскости называются параллельными, если они не пересекаются.",
+formula:"Накрест лежащие углы равны.",
+explain:"Признаки параллельности также включают равенство соответственных углов и сумму односторонних углов 180°."
+},
+{
+grade:7,
+title:"Медиана, высота и биссектриса",
+definition:"Медиана соединяет вершину с серединой противоположной стороны. Высота перпендикулярна противоположной стороне. Биссектриса делит угол пополам.",
+formula:"Биссектриса делит угол α на α/2 и α/2.",
+explain:"Это три разные линии треугольника."
+},
+{
+grade:8,
+title:"Четырёхугольники",
+definition:"Многоугольник с четырьмя сторонами.",
+formula:"Сумма углов = 360°.",
+explain:"К основным видам относятся параллелограмм, прямоугольник, ромб, квадрат и трапеция."
+},
+{
+grade:8,
+title:"Параллелограмм",
+definition:"Четырёхугольник, у которого противоположные стороны попарно параллельны.",
+formula:"S = a · h",
+explain:"Противоположные стороны и углы равны, диагонали точкой пересечения делятся пополам.",
+diagram:"parallelogram"
+},
+{
+grade:8,
+title:"Прямоугольник",
+definition:"Параллелограмм, у которого все углы прямые.",
+formula:"S = ab<br>P = 2(a+b)<br>d = √(a²+b²)",
+explain:"Диагонали прямоугольника равны и точкой пересечения делятся пополам."
+},
+{
+grade:8,
+title:"Ромб",
+definition:"Параллелограмм, у которого все стороны равны.",
+formula:"S = a·h = d₁·d₂/2",
+explain:"Диагонали ромба взаимно перпендикулярны и делят его углы пополам."
+},
+{
+grade:8,
+title:"Квадрат",
+definition:"Четырёхугольник с равными сторонами и прямыми углами.",
+formula:"S = a²<br>P = 4a<br>d = a√2",
+explain:"Квадрат обладает свойствами прямоугольника и ромба."
+},
+{
+grade:8,
+title:"Трапеция",
+definition:"Четырёхугольник, у которого одна пара противоположных сторон параллельна.",
+formula:"S = (a+b)h/2",
+explain:"Параллельные стороны называют основаниями."
+},
+{
+grade:8,
+title:"Теорема Пифагора",
+definition:"В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов.",
+formula:"c² = a² + b²",
+explain:"Если катеты равны 3 и 4, гипотенуза равна 5.",
+diagram:"right"
+},
+{
+grade:8,
+title:"Подобие треугольников",
+definition:"Треугольники подобны, если их соответствующие углы равны, а соответствующие стороны пропорциональны.",
+formula:"a₁/a₂ = b₁/b₂ = c₁/c₂ = k",
+explain:"Отношение площадей подобных треугольников равно k²."
+},
+{
+grade:8,
+title:"Окружность и круг",
+definition:"Окружность — множество точек, равноудалённых от центра. Круг включает окружность и внутреннюю область.",
+formula:"L = 2πr<br>S = πr²",
+explain:"Диаметр равен двум радиусам."
+},
+{
+grade:9,
+title:"Теорема синусов",
+definition:"Отношение стороны треугольника к синусу противолежащего угла одинаково для всех сторон.",
+formula:"a/sin A = b/sin B = c/sin C = 2R",
+explain:"R — радиус описанной окружности."
+},
+{
+grade:9,
+title:"Теорема косинусов",
+definition:"Связывает длины сторон треугольника с косинусом одного из его углов.",
+formula:"c² = a² + b² − 2ab cos C",
+explain:"При C = 90° формула превращается в теорему Пифагора."
+},
+{
+grade:9,
+title:"Площадь треугольника",
+definition:"Площадь — величина части плоскости, ограниченной треугольником.",
+formula:"S = ah/2<br>S = ab·sin C/2",
+explain:"В первой формуле h — высота к стороне a."
+},
+{
+grade:9,
+title:"Правильный многоугольник",
+definition:"Многоугольник, у которого все стороны и углы равны.",
+formula:"Сумма углов = 180°(n−2)",
+explain:"Каждый внутренний угол правильного n-угольника равен 180°(n−2)/n."
+},
+{
+grade:9,
+title:"Вписанная и описанная окружности",
+definition:"Вписанная окружность касается всех сторон многоугольника. Описанная проходит через все его вершины.",
+formula:"S = pr",
+explain:"Для треугольника p — полупериметр, r — радиус вписанной окружности."
+},
+{
+grade:10,
+title:"Векторы",
+definition:"Вектор — направленный отрезок, характеризуемый длиной и направлением.",
+formula:"a = (x;y)<br>|a| = √(x²+y²)",
+explain:"Координаты вектора находят как разность координат конца и начала."
+},
+{
+grade:10,
+title:"Скалярное произведение",
+definition:"Скалярное произведение двух векторов — число, равное произведению их длин на косинус угла между ними.",
+formula:"a·b = |a|·|b|·cos α",
+explain:"В координатах: a·b = x₁x₂ + y₁y₂."
+},
+{
+grade:10,
+title:"Призма",
+definition:"Многогранник с двумя равными параллельными основаниями.",
+formula:"V = Sосн · h",
+explain:"Объём призмы равен площади основания, умноженной на высоту.",
+diagram:"prism"
+},
+{
+grade:10,
+title:"Пирамида",
+definition:"Многогранник с многоугольным основанием и треугольными боковыми гранями.",
+formula:"V = Sосн · h / 3",
+explain:"Высота пирамиды — перпендикуляр от вершины к плоскости основания."
+},
+{
+grade:10,
+title:"Цилиндр",
+definition:"Тело, ограниченное двумя равными кругами и боковой цилиндрической поверхностью.",
+formula:"V = πr²h<br>Sбок = 2πrh",
+explain:"Полная площадь: S = 2πr² + 2πrh."
+},
+{
+grade:10,
+title:"Конус",
+definition:"Тело с круглым основанием и одной вершиной.",
+formula:"V = πr²h/3<br>Sбок = πrl",
+explain:"l — образующая конуса."
+},
+{
+grade:11,
+title:"Шар и сфера",
+definition:"Сфера — поверхность, точки которой равноудалены от центра. Шар включает сферу и внутреннюю область.",
+formula:"V = 4πr³/3<br>S = 4πr²",
+explain:"r — радиус."
+},
+{
+grade:11,
+title:"Расстояние между точками в пространстве",
+definition:"Расстояние между двумя точками в координатах пространства.",
+formula:"d = √((x₂−x₁)²+(y₂−y₁)²+(z₂−z₁)²)",
+explain:"Формула является пространственным обобщением теоремы Пифагора."
+}
+];
+
+/* ============================
+   ДАННЫЕ: АЛГЕБРА
+============================ */
+
+const algebra = [
+{
+grade:8,
+title:"Степень с натуральным показателем",
+definition:"Степень числа — произведение одинаковых множителей.",
+formula:"aⁿ = a · a · ... · a",
+example:"2³ = 2 · 2 · 2 = 8",
+explain:"При умножении степеней с одинаковым основанием показатели складываются."
+},
+{
+grade:8,
+title:"Свойства степеней",
+definition:"Правила преобразования выражений со степенями.",
+formula:"aᵐ · aⁿ = aᵐ⁺ⁿ<br>aᵐ/aⁿ = aᵐ⁻ⁿ<br>(aᵐ)ⁿ = aᵐⁿ",
+example:"2³ · 2² = 2⁵ = 32",
+explain:"Во второй формуле основание должно быть ненулевым."
+},
+{
+grade:8,
+title:"Формулы сокращённого умножения",
+definition:"Формулы для раскрытия скобок и разложения выражений на множители.",
+formula:"(a+b)² = a²+2ab+b²<br>(a−b)² = a²−2ab+b²<br>a²−b² = (a−b)(a+b)",
+example:"(x+3)² = x²+6x+9",
+explain:"Не забывай удвоенное произведение в формулах квадрата суммы и разности."
+},
+{
+grade:8,
+title:"Линейное уравнение",
+definition:"Уравнение вида ax+b=0, где a и b — числа.",
+formula:"x = −b/a, если a ≠ 0",
+example:"2x+6=0 → x=−3",
+explain:"При переносе слагаемого через знак равенства меняется его знак."
+},
+{
+grade:8,
+title:"Система линейных уравнений",
+definition:"Несколько уравнений, которые должны выполняться одновременно.",
+formula:"a₁x+b₁y=c₁<br>a₂x+b₂y=c₂",
+example:"x+y=5; x−y=1. Решение: x=3, y=2.",
+explain:"Используют метод подстановки, сложения или графический метод."
+},
+{
+grade:9,
+title:"Квадратное уравнение",
+definition:"Уравнение вида ax²+bx+c=0, где a ≠ 0.",
+formula:"D = b²−4ac<br>x = (−b ± √D)/(2a)",
+example:"x²−5x+6=0. D=1. Корни: 2 и 3.",
+explain:"D>0 — два корня; D=0 — один двойной корень; D<0 — действительных корней нет."
+},
+{
+grade:9,
+title:"Теорема Виета",
+definition:"Связывает корни приведённого квадратного уравнения с коэффициентами.",
+formula:"x₁+x₂ = −b/a<br>x₁·x₂ = c/a",
+example:"Для x²−5x+6=0 сумма корней 5, произведение 6.",
+explain:"Для x²+px+q=0 сумма корней равна −p, произведение — q."
+},
+{
+grade:9,
+title:"Неравенства",
+definition:"Сравнение двух выражений с помощью знаков <, >, ≤ или ≥.",
+formula:"Если a>b, то a+c>b+c.<br>При c>0: ac>bc.",
+example:"2x>8 → x>4",
+explain:"При умножении или делении на отрицательное число знак неравенства меняется."
+},
+{
+grade:9,
+title:"Арифметическая прогрессия",
+definition:"Последовательность, в которой каждый следующий член отличается от предыдущего на одно и то же число d.",
+formula:"aₙ = a₁+(n−1)d<br>Sₙ = (a₁+aₙ)n/2",
+example:"2, 5, 8, 11... Разность d=3.",
+explain:"d называют разностью арифметической прогрессии."
+},
+{
+grade:9,
+title:"Геометрическая прогрессия",
+definition:"Последовательность, в которой каждый следующий член получается умножением предыдущего на q.",
+formula:"bₙ = b₁qⁿ⁻¹<br>Sₙ = b₁(qⁿ−1)/(q−1)",
+example:"2, 6, 18, 54... Знаменатель q=3.",
+explain:"Формула суммы применима при q ≠ 1."
+},
+{
+grade:10,
+title:"Корень n-й степени",
+definition:"Корнем n-й степени из числа a называют число, n-я степень которого равна a.",
+formula:"(ⁿ√a)ⁿ = a",
+example:"√49 = 7",
+explain:"Для квадратного корня подкоренное выражение должно быть неотрицательным."
+},
+{
+grade:10,
+title:"Показательная функция",
+definition:"Функция вида y=aˣ, где a>0 и a≠1.",
+formula:"aˣ⁺ʸ = aˣ · aʸ",
+example:"2³ = 8",
+explain:"При a>1 функция возрастает, а при 0<a<1 — убывает."
+},
+{
+grade:10,
+title:"Логарифм",
+definition:"Логарифм числа b по основанию a — показатель степени, в которую нужно возвести a, чтобы получить b.",
+formula:"logₐ b = x ⇔ aˣ = b",
+example:"log₂8 = 3, потому что 2³=8.",
+explain:"Условия: a>0, a≠1, b>0."
+},
+{
+grade:10,
+title:"Свойства логарифмов",
+definition:"Правила преобразования логарифмических выражений.",
+formula:"logₐ(xy)=logₐx+logₐy<br>logₐ(x/y)=logₐx−logₐy<br>logₐ(xⁿ)=n logₐx",
+example:"log₂4 + log₂8 = 2+3 = 5",
+explain:"Аргументы логарифмов должны быть положительными."
+},
+{
+grade:10,
+title:"Тригонометрические функции",
+definition:"Синус, косинус и тангенс связывают угол с отношениями сторон прямоугольного треугольника.",
+formula:"sin α = противолежащий катет / гипотенуза<br>cos α = прилежащий катет / гипотенуза<br>tan α = sin α / cos α",
+example:"sin 30° = 1/2",
+explain:"В тригонометрии важно различать градусы и радианы."
+},
+{
+grade:10,
+title:"Основное тригонометрическое тождество",
+definition:"Связь квадрата синуса и квадрата косинуса одного угла.",
+formula:"sin²x + cos²x = 1",
+example:"Если sin x=3/5 и угол острый, cos x=4/5.",
+explain:"Из тождества можно выразить синус через косинус и наоборот."
+},
+{
+grade:11,
+title:"Производная",
+definition:"Производная показывает скорость изменения функции в точке.",
+formula:"(xⁿ)' = n·xⁿ⁻¹<br>(sin x)' = cos x<br>(cos x)' = −sin x",
+example:"f(x)=x³ → f'(x)=3x²",
+explain:"Геометрически производная равна угловому коэффициенту касательной."
+},
+{
+grade:11,
+title:"Правила дифференцирования",
+definition:"Правила нахождения производных суммы, произведения и частного.",
+formula:"(f+g)'=f'+g'<br>(fg)'=f'g+fg'<br>(f/g)'=(f'g−fg')/g²",
+example:"f(x)=x²+3x → f'(x)=2x+3",
+explain:"В формуле частного знаменатель не должен равняться нулю."
+},
+{
+grade:11,
+title:"Первообразная и интеграл",
+definition:"Первообразная F функции f — функция, производная которой равна f.",
+formula:"∫xⁿ dx = xⁿ⁺¹/(n+1)+C, n≠−1",
+example:"∫2x dx = x²+C",
+explain:"Определённый интеграл может интерпретироваться как ориентированная площадь под графиком."
+},
+{
+grade:11,
+title:"Вероятность события",
+definition:"Вероятность — численная мера возможности наступления события.",
+formula:"P(A)=m/n",
+example:"Вероятность выпадения 6 на правильном кубике равна 1/6.",
+explain:"Формула применима, когда все n исходов равновозможны, а m исходов благоприятствуют событию."
+}
+];
+
+/* ============================
+   ДАННЫЕ: ФИЗИКА
+============================ */
+
+const physics = [
+{
+grade:7,
+title:"Скорость равномерного движения",
+definition:"Скорость показывает, какой путь тело проходит за единицу времени.",
+formula:"v = s/t",
+example:"Тело прошло 100 м за 20 с. v=5 м/с.",
+explain:"v — скорость (м/с), s — путь (м), t — время (с)."
+},
+{
+grade:7,
+title:"Плотность вещества",
+definition:"Плотность показывает массу вещества в единице объёма.",
+formula:"ρ = m/V",
+example:"Масса 2 кг, объём 0,001 м³. ρ=2000 кг/м³.",
+explain:"ρ — плотность (кг/м³), m — масса (кг), V — объём (м³)."
+},
+{
+grade:7,
+title:"Сила тяжести",
+definition:"Сила, с которой Земля притягивает тело.",
+formula:"Fтяж = mg",
+example:"Для тела массой 2 кг: F≈19,6 Н.",
+explain:"m — масса (кг), g — ускорение свободного падения (м/с²).",
+diagram:"gravity"
+},
+{
+grade:7,
+title:"Давление твёрдого тела",
+definition:"Давление равно отношению силы к площади поверхности.",
+formula:"p = F/S",
+example:"Сила 100 Н действует на площадь 2 м². p=50 Па.",
+explain:"p — давление (Па), F — сила (Н), S — площадь (м²)."
+},
+{
+grade:7,
+title:"Давление жидкости",
+definition:"В покоящейся жидкости давление увеличивается с глубиной.",
+formula:"p = ρgh",
+example:"Для воды на глубине 2 м давление столба жидкости примерно 19 600 Па.",
+explain:"Формула задаёт гидростатическое давление относительно поверхности жидкости."
+},
+{
+grade:7,
+title:"Архимедова сила",
+definition:"На погружённое в жидкость или газ тело действует выталкивающая сила.",
+formula:"FА = ρж g Vпогр",
+example:"Выталкивающая сила зависит от плотности жидкости и объёма погружённой части.",
+explain:"ρж — плотность жидкости, Vпогр — объём погружённой части тела."
+},
+{
+grade:7,
+title:"Механическая работа",
+definition:"Работа постоянной силы при перемещении тела вдоль направления силы.",
+formula:"A = F·s",
+example:"Сила 10 Н перемещает тело на 3 м: A=30 Дж.",
+explain:"Если сила направлена под углом α к перемещению: A=Fs cos α."
+},
+{
+grade:7,
+title:"Мощность",
+definition:"Мощность показывает, какая работа совершается за единицу времени.",
+formula:"N = A/t",
+example:"Работа 600 Дж выполнена за 10 с: N=60 Вт.",
+explain:"Единица мощности — ватт."
+},
+{
+grade:8,
+title:"Количество теплоты",
+definition:"Количество теплоты при нагревании зависит от массы, теплоёмкости и изменения температуры.",
+formula:"Q = cmΔT",
+example:"Для нагревания 1 кг воды на 10 °C требуется примерно 42 000 Дж.",
+explain:"c — удельная теплоёмкость, ΔT — изменение температуры."
+},
+{
+grade:8,
+title:"Плавление и кристаллизация",
+definition:"При плавлении твёрдое тело переходит в жидкое состояние.",
+formula:"Q = λm",
+example:"Для плавления вещества при температуре плавления требуется энергия λm.",
+explain:"λ — удельная теплота плавления (Дж/кг)."
+},
+{
+grade:8,
+title:"Парообразование",
+definition:"Переход вещества из жидкого состояния в газообразное.",
+formula:"Q = Lm",
+example:"При парообразовании энергия расходуется на изменение агрегатного состояния.",
+explain:"L — удельная теплота парообразования (Дж/кг)."
+},
+{
+grade:8,
+title:"Закон Ома",
+definition:"Сила тока на участке цепи прямо пропорциональна напряжению и обратно пропорциональна сопротивлению.",
+formula:"I = U/R",
+example:"При U=12 В и R=6 Ом ток равен 2 А.",
+explain:"I — ток (А), U — напряжение (В), R — сопротивление (Ом).",
+diagram:"circuit"
+},
+{
+grade:8,
+title:"Электрическая мощность",
+definition:"Мощность электрического тока характеризует скорость передачи электрической энергии.",
+formula:"P = UI = I²R = U²/R",
+example:"При U=12 В и I=2 А мощность равна 24 Вт.",
+explain:"P измеряется в ваттах."
+},
+{
+grade:8,
+title:"Закон Джоуля — Ленца",
+definition:"Количество теплоты, выделяемое током в проводнике, зависит от силы тока, сопротивления и времени.",
+formula:"Q = I²Rt",
+example:"При увеличении времени прохождения тока выделяемое количество теплоты увеличивается.",
+explain:"Q измеряется в джоулях."
+},
+{
+grade:9,
+title:"Ускорение",
+definition:"Ускорение показывает изменение скорости за единицу времени.",
+formula:"a = (v−v₀)/t",
+example:"Скорость изменилась с 2 до 10 м/с за 4 с: a=2 м/с².",
+explain:"a — ускорение, v₀ — начальная скорость, v — конечная скорость."
+},
+{
+grade:9,
+title:"Равноускоренное движение",
+definition:"Движение с постоянным ускорением.",
+formula:"v = v₀+at<br>s = v₀t+at²/2",
+example:"Если тело начинает движение из покоя, то v₀=0.",
+explain:"Формулы применяются при постоянном ускорении вдоль прямой."
+},
+{
+grade:9,
+title:"Второй закон Ньютона",
+definition:"Ускорение тела прямо пропорционально равнодействующей силе и обратно пропорционально массе.",
+formula:"F = ma",
+example:"На тело массой 2 кг действует сила 10 Н: a=5 м/с².",
+explain:"F — равнодействующая сила (Н)."
+},
+{
+grade:9,
+title:"Импульс тела",
+definition:"Импульс тела — векторная величина, равная произведению массы на скорость.",
+formula:"p = mv",
+example:"Тело массой 3 кг движется со скоростью 2 м/с: p=6 кг·м/с.",
+explain:"В замкнутой системе суммарный импульс сохраняется."
+},
+{
+grade:9,
+title:"Механическая энергия",
+definition:"В идеальной системе без потерь полная механическая энергия сохраняется.",
+formula:"E = Eк+Eп = const<br>Eк = mv²/2<br>Eп = mgh",
+example:"Потенциальная энергия может переходить в кинетическую.",
+explain:"Закон сохранения применяют при отсутствии потерь механической энергии."
+},
+{
+grade:9,
+title:"Период и частота колебаний",
+definition:"Период — время одного полного колебания. Частота — число колебаний в единицу времени.",
+formula:"T = t/N<br>ν = 1/T",
+example:"За 10 с произошло 20 колебаний: ν=2 Гц.",
+explain:"T измеряется в секундах, ν — в герцах."
+},
+{
+grade:10,
+title:"Закон всемирного тяготения",
+definition:"Два тела притягиваются друг к другу с силой, зависящей от их масс и расстояния.",
+formula:"F = Gm₁m₂/r²",
+example:"При увеличении расстояния между телами сила притяжения уменьшается.",
+explain:"G — гравитационная постоянная, r — расстояние между центрами тел."
+},
+{
+grade:10,
+title:"Уравнение состояния идеального газа",
+definition:"Уравнение связывает давление, объём и температуру идеального газа.",
+formula:"pV = νRT",
+example:"При постоянном объёме рост температуры в кельвинах ведёт к росту давления.",
+explain:"ν — количество вещества (моль), R — газовая постоянная."
+},
+{
+grade:10,
+title:"Первый закон термодинамики",
+definition:"Изменение внутренней энергии связано с количеством теплоты и работой.",
+formula:"Q = ΔU+A",
+example:"Подведённая теплота может пойти на изменение внутренней энергии и совершение работы газом.",
+explain:"Здесь A — работа, совершённая системой."
+},
+{
+grade:10,
+title:"Кинетическая энергия",
+definition:"Энергия, которой обладает движущееся тело.",
+formula:"Eк = mv²/2",
+example:"Если скорость увеличить в 2 раза, кинетическая энергия возрастёт в 4 раза.",
+explain:"m — масса, v — скорость."
+},
+{
+grade:10,
+title:"Потенциальная энергия тяжести",
+definition:"Энергия тела, обусловленная его положением в поле тяжести.",
+formula:"Eп = mgh",
+example:"При подъёме тела на большую высоту его потенциальная энергия увеличивается.",
+explain:"Формула применяется вблизи поверхности Земли."
+},
+{
+grade:11,
+title:"Закон Кулона",
+definition:"Сила взаимодействия двух неподвижных точечных зарядов зависит от величины зарядов и расстояния.",
+formula:"F = k|q₁q₂|/r²",
+example:"Одноимённые заряды отталкиваются, разноимённые притягиваются.",
+explain:"В вакууме k≈9·10⁹ Н·м²/Кл²."
+},
+{
+grade:11,
+title:"Напряжённость электрического поля",
+definition:"Силовая характеристика электрического поля.",
+formula:"E = F/q",
+example:"Если на заряд 2 Кл действует сила 10 Н, напряжённость равна 5 Н/Кл.",
+explain:"Напряжённость измеряется в Н/Кл или В/м."
+},
+{
+grade:11,
+title:"Электромагнитная индукция",
+definition:"Изменение магнитного потока через контур вызывает ЭДС индукции.",
+formula:"|ε| = |ΔΦ/Δt|",
+example:"Чем быстрее изменяется магнитный поток, тем больше модуль ЭДС.",
+explain:"Направление индукционного тока определяется правилом Ленца."
+},
+{
+grade:11,
+title:"Колебательный контур",
+definition:"Система из конденсатора и катушки индуктивности может совершать электромагнитные колебания.",
+formula:"T = 2π√(LC)",
+example:"Период зависит от индуктивности катушки и ёмкости конденсатора.",
+explain:"L — индуктивность (Гн), C — ёмкость (Ф)."
+},
+{
+grade:11,
+title:"Энергия фотона",
+definition:"Энергия электромагнитного излучения связана с частотой.",
+formula:"E = hν",
+example:"При увеличении частоты энергия фотона увеличивается.",
+explain:"h — постоянная Планка, ν — частота."
+},
+{
+grade:11,
+title:"Эквивалентность массы и энергии",
+definition:"Масса и энергия связаны соотношением специальной теории относительности.",
+formula:"E = mc²",
+example:"Формула описывает энергию покоя тела.",
+explain:"c — скорость света в вакууме."
+}
+];
+
+/* ============================
+   СХЕМЫ
+============================ */
+
+function diagram(type) {
+  const base = 'class="diagram" viewBox="0 0 260 145" role="img"';
+
+  const images = {
+    triangle: `
+      <svg ${base}>
+        <polygon points="130,18 35,120 225,120"/>
+        <text x="125" y="13">A</text>
+        <text x="24" y="133">B</text>
+        <text x="229" y="133">C</text>
+      </svg>`,
+    isosceles: `
+      <svg ${base}>
+        <polygon points="130,18 45,120 215,120"/>
+        <line x1="130" y1="18" x2="130" y2="120" stroke-dasharray="5 4"/>
+        <text x="120" y="13">A</text>
+        <text x="33" y="134">B</text>
+        <text x="218" y="134">C</text>
+      </svg>`,
+    parallelogram: `
+      <svg ${base}>
+        <polygon points="75,30 225,30 185,115 35,115"/>
+        <text x="64" y="23">A</text>
+        <text x="229" y="23">B</text>
+        <text x="188" y="131">C</text>
+        <text x="20" y="131">D</text>
+      </svg>`,
+    right: `
+      <svg ${base}>
+        <polygon points="45,115 45,25 205,115"/>
+        <rect x="45" y="98" width="17" height="17"/>
+        <text x="32" y="130">A</text>
+        <text x="32" y="20">B</text>
+        <text x="210" y="130">C</text>
+      </svg>`,
+    prism: `
+      <svg ${base}>
+        <polygon points="65,48 145,48 180,25 100,25"/>
+        <polygon points="65,48 65,115 145,115 145,48"/>
+        <polygon points="145,48 180,25 180,92 145,115"/>
+        <line x1="65" y1="115" x2="100" y2="92"/>
+        <line x1="100" y1="25" x2="100" y2="92"/>
+        <line x1="100" y1="92" x2="180" y2="92"/>
+      </svg>`,
+    gravity: `
+      <svg ${base}>
+        <circle cx="130" cy="112" r="22"/>
+        <circle cx="130" cy="28" r="9"/>
+        <line x1="130" y1="40" x2="130" y2="82"/>
+        <path d="M124 72 L130 84 L136 72"/>
+        <text x="144" y="30">m</text>
+        <text x="157" y="111">Земля</text>
+      </svg>`,
+    circuit: `
+      <svg ${base}>
+        <rect x="55" y="35" width="150" height="75"/>
+        <line x1="55" y1="70" x2="95" y2="70"/>
+        <line x1="95" y1="52" x2="95" y2="88"/>
+        <line x1="105" y1="60" x2="105" y2="80"/>
+        <line x1="105" y1="70" x2="145" y2="70"/>
+        <path d="M145 70 q10 -20 20 0 q10 20 20 0"/>
+        <text x="77" y="47">Источник</text>
+        <text x="150" y="100">R</text>
+      </svg>`
+  };
+
+  return images[type] || "";
+}
+
+/* ============================
+   ПОСТРОЕНИЕ КАРТОЧЕК
+============================ */
+
+function renderCards(data, containerId, searchId, gradeId) {
+  const container = document.getElementById(containerId);
+  const search = document.getElementById(searchId);
+  const grade = document.getElementById(gradeId);
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const selectedGrade = grade.value;
+
+    const filtered = data.filter(item => {
+      const text = [
+        item.title,
+        item.definition,
+        item.formula,
+        item.example,
+        item.explain,
+        item.grade
+      ].join(" ").toLowerCase();
+
+      return text.includes(query) &&
+        (selectedGrade === "all" ||
+         String(item.grade) === selectedGrade);
+    });
+
+    container.replaceChildren();
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Ничего не найдено. Измени поисковый запрос.";
+      container.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const badge = document.createElement("span");
+      badge.className = "grade";
+      badge.textContent = item.grade + " класс";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+
+      const definitionLabel = document.createElement("span");
+      definitionLabel.className = "label";
+      definitionLabel.textContent = "Определение";
+
+      const definition = document.createElement("p");
+      definition.textContent = item.definition;
+
+      card.append(badge, title, definitionLabel, definition);
+
+      if (item.diagram) {
+        const holder = document.createElement("div");
+        holder.innerHTML = diagram(item.diagram);
+        if (holder.firstElementChild) {
+          card.appendChild(holder.firstElementChild);
+        }
+      }
+
+      if (item.formula) {
+        const formulaLabel = document.createElement("span");
+        formulaLabel.className = "label";
+        formulaLabel.textContent = "Формула / свойство";
+
+        const formula = document.createElement("div");
+        formula.className = "formula";
+        formula.innerHTML = item.formula;
+
+        card.append(formulaLabel, formula);
+      }
+
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Пояснение и пример";
+      details.appendChild(summary);
+
+      if (item.example) {
+        const exampleLabel = document.createElement("span");
+        exampleLabel.className = "label";
+        exampleLabel.textContent = "Пример";
+
+        const example = document.createElement("p");
+        example.textContent = item.example;
+
+        details.append(exampleLabel, example);
+      }
+
+      if (item.explain) {
+        const explainLabel = document.createElement("span");
+        explainLabel.className = "label";
+        explainLabel.textContent = "Объяснение";
+
+        const explain = document.createElement("p");
+        explain.textContent = item.explain;
+
+        details.append(explainLabel, explain);
+      }
+
+      card.appendChild(details);
+      container.appendChild(card);
+    });
+  }
+
+  search.addEventListener("input", render);
+  grade.addEventListener("change", render);
+  render();
+}
+
+/* Запуск карточек */
+
+renderCards(
+  geometry,
+  "geometryCards",
+  "geometrySearch",
+  "geometryGrade"
+);
+
+renderCards(
+  algebra,
+  "algebraCards",
+  "algebraSearch",
+  "algebraGrade"
+);
+
+renderCards(
+  physics,
+  "physicsCards",
+  "physicsSearch",
+  "physicsGrade"
+);
+
+/* ============================
+   ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ
+============================ */
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document
+      .getElementById(button.dataset.page)
+      .classList.add("active");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+/* ============================
+   КАЛЬКУЛЯТОР
+   Без eval() и Function()
+============================ */
+
+const display = document.getElementById("calcDisplay");
+
+document.querySelectorAll("[data-value]").forEach(button => {
+  button.addEventListener("click", () => {
+    display.value += button.dataset.value;
+    display.focus();
+  });
+});
+
+document.getElementById("clearCalc").addEventListener("click", () => {
+  display.value = "";
+});
+
+document.getElementById("backCalc").addEventListener("click", () => {
+  display.value = display.value.slice(0, -1);
+});
+
+document.getElementById("calculate").addEventListener("click", calculate);
+
+display.addEventListener("keydown", event => {
+  if (event.key === "Enter") calculate();
+});
+
+function calculate() {
+  try {
+    const result = evaluateExpression(display.value);
+
+    if (!Number.isFinite(result)) {
+      throw new Error("Недопустимый результат");
+    }
+
+    display.value = String(Number(result.toPrecision(12)));
+  } catch (error) {
+    display.value = "Ошибка";
+  }
+}
+
+function evaluateExpression(source) {
+  if (!source.trim()) {
+    throw new Error("Пустое выражение");
+  }
+
+  const cleanSource = source.replace(/\s+/g, "");
+
+  const tokens = cleanSource.match(
+    /(?:\d+(?:\.\d*)?|\.\d+)|(?:pi)|(?:sqrt|sin|cos|tan|log|ln)|[()+\-*/^!]/gi
+  );
+
+  if (!tokens || tokens.join("") !== cleanSource) {
+    throw new Error("Недопустимые символы");
+  }
+
+  let position = 0;
+
+  function peek() {
+    return tokens[position];
+  }
+
+  function take() {
+    return tokens[position++];
+  }
+
+  function parseExpression() {
+    let value = parseTerm();
+
+    while (peek() === "+" || peek() === "-") {
+      const operator = take();
+      const right = parseTerm();
+
+      value = operator === "+"
+        ? value + right
+        : value - right;
+    }
+
+    return value;
+  }
+
+  function parseTerm() {
+    let value = parseUnary();
+
+    while (peek() === "*" || peek() === "/") {
+      const operator = take();
+      const right = parseUnary();
+
+      if (operator === "/" && right === 0) {
+        throw new Error("Деление на ноль");
+      }
+
+      value = operator === "*"
+        ? value * right
+        : value / right;
+    }
+
+    return value;
+  }
+
+  function parseUnary() {
+    if (peek() === "+") {
+      take();
+      return parseUnary();
+    }
+
+    if (peek() === "-") {
+      take();
+      return -parseUnary();
+    }
+
+    return parsePower();
+  }
+
+  function parsePower() {
+    let value = parsePostfix();
+
+    if (peek() === "^") {
+      take();
+      const exponent = parseUnary();
+      value = Math.pow(value, exponent);
+    }
+
+    return value;
+  }
+
+  function parsePostfix() {
+    let value = parsePrimary();
+
+    while (peek() === "!") {
+      take();
+      value = factorial(value);
+    }
+
+    return value;
+  }
+
+  function parsePrimary() {
+    const token = take();
+
+    if (token === undefined) {
+      throw new Error("Ожидалось число");
+    }
+
+    if (token === "(") {
+      const value = parseExpression();
+
+      if (take() !== ")") {
+        throw new Error("Не закрыта скобка");
+      }
+
+      return value;
+    }
+
+    if (/^\d*\.?\d+$/.test(token)) {
+      return Number(token);
+    }
+
+    if (token.toLowerCase() === "pi") {
+      return Math.PI;
+    }
+
+    const functions = {
+      sqrt: Math.sqrt,
+      sin: Math.sin,
+      cos: Math.cos,
+      tan: Math.tan,
+      log: Math.log10,
+      ln: Math.log
+    };
+
+    const name = token.toLowerCase();
+
+    if (Object.prototype.hasOwnProperty.call(functions, name)) {
+      if (take() !== "(") {
+        throw new Error("После функции нужна скобка");
+      }
+
+      const argument = parseExpression();
+
+      if (take() !== ")") {
+        throw new Error("Не закрыта скобка функции");
+      }
+
+      if (
+        (name === "sqrt" && argument < 0) ||
+        ((name === "log" || name === "ln") && argument <= 0)
+      ) {
+        throw new Error("Недопустимый аргумент");
+      }
+
+      return functions[name](argument);
+    }
+
+    throw new Error("Неизвестный элемент");
+  }
+
+  function factorial(number) {
+    if (
+      !Number.isInteger(number) ||
+      number < 0 ||
+      number > 170
+    ) {
+      throw new Error(
+        "Факториал доступен для целых чисел от 0 до 170"
+      );
+    }
+
+    let result = 1;
+
+    for (let i = 2; i <= number; i++) {
+      result *= i;
+    }
+
+    return result;
+  }
+
+  const result = parseExpression();
+
+  if (position !== tokens.length) {
+    throw new Error("Лишние символы");
+  }
+
+  return result;
+}
+</script>
+
+</body>
+</html>
